@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import ProfileCoverflow from "@/components/aicanvas/tilted-coverflow";
+import Button from "./Button";
 
 const EMPTY_PROFILE = {
   id: "empty",
@@ -89,7 +90,11 @@ export default function MatchmakingPanel({
       />
 
       {/* Temporary trigger buttons for testing the flow */}
-      <div className="mt-8 flex gap-4"></div>
+      <div className="mt-8 flex gap-4">
+        {targetIndex !== 0 && (<Button 
+          name={"Setup Match"} 
+        />)}
+      </div>
     </div>
   );
 }
