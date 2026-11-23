@@ -91,9 +91,7 @@ export default function MatchmakingPanel({
 
       {/* Temporary trigger buttons for testing the flow */}
       <div className="mt-8 flex gap-4">
-        {targetIndex !== 0 && (<Button 
-          name={"Setup Match"} 
-        />)}
+        {targetIndex !== 0 && <Button name={"Setup Match"} />}
       </div>
     </div>
   );

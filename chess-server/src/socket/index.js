@@ -12,6 +12,9 @@ function logOnlineUsers() {
   console.table(rows);
 }
 
+const pendingInvites = new Map();
+const matches = new Map();
+
 //server only for real time requests
 export function initSocket(server) {
   const io = new Server(server, {
@@ -33,47 +36,56 @@ export function initSocket(server) {
     }
     onlineUsers.get(userId).push(currentSocketId);
     logOnlineUsers();
-    socket.emit("friendsOnline", )
+    socket.emit("friendsOnline");
 
-    socket.on("inviteFriend", async (friendId) => {
-      try {
-        const receiverSockets = onlineUsers.get(friendId);
-        if(!receiverSockets){
-          socket.emit("friendOffline")
-          return
-        }
-        for(const socketId of receiverSockets){
-          io.to(socketId).emit("gameInvite", {
-            sender: socket.user
-          })
-        }
-        console.log("sent to: ", friendId);
-        console.log("sent by: ", socket.user.fullName);
-      } catch (error) {
-        console.log(`The user is not online !\n`, error);
-        
+    socket.on("inviteFriend", (friendId) => {
+      const senderId = socket.user._id.toString();
+      const recieverId = friendId.toString();
+
+      const receiverSockets = onlineUsers.get(recieverId);
+      if (!receiverSockets?.length) {
+        socket.emit("friendOffline");
+        return;
       }
+
+      const inviteId = crypto.randomUUID();
+
+      pendingInvites.set(inviteId, {
+        inviteId,
+        senderId,
+        receiverId,
+        status: "pending",
+      });
+
+      for (const socketId of receiverSockets) {
+        io.to(socketId).emit("gameInvite", {
+          inviteId,
+          sender: socket.user,
+        });
+      }
+      console.log("sent to: ", friendId);
+      console.log("sent by: ", socket.user.fullName);
     });
 
-    socket.on("acceptInvite", async ({senderId}) => {
+    socket.on("acceptInvite", async ({ senderId }) => {
       console.log("accepted", senderId);
-      const senderSockets = onlineUsers.get(senderId)
+      const senderSockets = onlineUsers.get(senderId);
       console.log(senderSockets);
-      const roomId = crypto.randomUUID()
-      socket.join(roomId)
+      const roomId = crypto.randomUUID();
+      socket.join(roomId);
 
-      for(const socketId of senderSockets){
-        io.sockets.sockets.get(socketId)?.join(roomId)
+      for (const socketId of senderSockets) {
+        io.sockets.sockets.get(socketId)?.join(roomId);
       }
 
       const payload = {
         roomId,
         white: senderId,
-        black: socket.user._id
-      }
+        black: socket.user._id,
+      };
 
       io.to(roomId).emit("gameStarted", payload);
-    })
+    });
 
     socket.on("disconnect", (reason) => {
       const sockets = onlineUsers.get(userId) ?? [];
