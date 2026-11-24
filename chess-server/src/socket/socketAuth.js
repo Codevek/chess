@@ -27,7 +27,7 @@ export async function socketAuth(socket, next) {
     }
 
     socket.user = user;
-    next();
+    next(  );
   } catch (error) {
     console.log("Socket Auth Error:", error.message);
     return next(new Error("Unauthorized"));
