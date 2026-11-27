@@ -57,6 +57,13 @@ export default function TimerControl({ gameConfig, setGameConfig }) {
         increment: increment,
       }));
     }
+    if(selectedMode === "unlimited"){
+      setGameConfig((prev)=> ({
+        ...prev,
+        time: Infinity,
+        increment: 0
+      }))
+    }
   }, [minute, increment, selectedMode, setGameConfig])
 
   return (
